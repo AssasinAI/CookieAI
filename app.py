@@ -213,7 +213,7 @@ if prompt:
                         # 1. Просим ИИ перевести запрос на английский
                         translation_response = client.chat.completions.create(
                             model="openai/gpt-oss-120b",
-                            messages=[{"role": "user", "content": f"Переведи на английский язык этот запрос для генератора картинок. Верни ТОЛЬКО перевод, без лишних слов: {prompt}"}],
+                            messages=[{"role": "user", "content": f"Extract the main keywords for an image generator from this text and translate them to English. Return ONLY the keywords, separated by commas, without any other text: {prompt}"}],
                             max_tokens=50
                         )
                         english_prompt = translation_response.choices[0].message.content.strip()
