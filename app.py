@@ -14,10 +14,10 @@ st.set_page_config(page_title="Cookie AI", page_icon="ava.png", layout="wide")
 
 st.markdown("""
 <style>
-    /* Черный фон */
+    /* Черный фон для всего */
     .stApp {
-        background-color: #050505;
-        color: #ffffff;
+        background-color: #050505 !important;
+        color: #ffffff !important;
     }
     
     /* Анимированный фон с глазами */
@@ -26,49 +26,56 @@ st.markdown("""
         top: 50%; left: 50%;
         transform: translate(-50%, -50%);
         width: 100vw; height: 100vh;
-        z-index: -1;
+        z-index: 0; /* Позади контента */
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 80px;
+        gap: 100px;
         opacity: 0.15; 
         pointer-events: none;
+        overflow: hidden;
     }
     
     .eye {
         position: relative;
-        width: 160px; height: 80px;
+        width: 180px; height: 90px;
         background: #000;
         border: 3px solid #f1c40f;
         border-radius: 50% 50% 0 0;
-        box-shadow: 0 0 40px #f1c40f;
-        animation: blink 5s infinite;
+        box-shadow: 0 0 50px #f1c40f;
+        animation: blink 6s infinite;
     }
     
     .eye::before {
         content: '';
         position: absolute;
-        width: 60px; height: 60px;
+        width: 70px; height: 70px;
         background: radial-gradient(circle, #f1c40f, #000);
         border-radius: 50%;
         top: 50%; left: 50%;
         transform: translate(-50%, -50%);
-        animation: look 6s infinite alternate ease-in-out;
+        animation: look 4s infinite alternate ease-in-out;
     }
     
     @keyframes blink {
-        0%, 90%, 100% { height: 80px; }
+        0%, 90%, 100% { height: 90px; }
         95% { height: 10px; box-shadow: 0 0 10px #f1c40f; }
     }
     
     @keyframes look {
-        0% { transform: translate(-50%, -50%) translateX(-25px); }
-        100% { transform: translate(-50%, -50%) translateX(25px); }
+        0% { transform: translate(-50%, -50%) translateX(-30px); }
+        100% { transform: translate(-50%, -50%) translateX(30px); }
+    }
+
+    /* Делаем контент поверх глаз */
+    .main .block-container {
+        position: relative;
+        z-index: 1;
     }
 
     /* Стили для сообщений */
     .stChatMessage {
-        background-color: rgba(20, 20, 20, 0.8) !important;
+        background-color: rgba(20, 20, 20, 0.9) !important;
         border: 1px solid rgba(241, 196, 15, 0.3) !important;
         border-radius: 15px !important;
     }
@@ -79,9 +86,12 @@ st.markdown("""
         border: 1px solid #f1c40f !important;
         border-radius: 10px !important;
     }
+    .stChatInput textarea {
+        color: white !important;
+    }
     
-    /* Кнопки (Неоновый стиль) */
-    .stButton>button {
+    /* Все кнопки (включая загрузчик) */
+    button {
         background-color: transparent !important;
         color: #f1c40f !important;
         border: 1px solid #f1c40f !important;
@@ -90,10 +100,20 @@ st.markdown("""
         transition: all 0.3s ease !important;
         font-weight: bold;
     }
-    .stButton>button:hover {
+    
+    button:hover {
         background-color: #f1c40f !important;
         color: #000 !important;
         box-shadow: 0 0 20px #f1c40f, inset 0 0 10px #f1c40f !important;
+    }
+
+    /* Загрузчик файлов (чтобы убрать белый фон) */
+    [data-testid="stFileUploader"] {
+        background-color: transparent !important;
+    }
+    [data-testid="stFileUploader"] section {
+        background-color: rgba(20, 20, 20, 0.8) !important;
+        border: 1px dashed #f1c40f !important;
     }
     
     /* Заголовок */
@@ -101,6 +121,9 @@ st.markdown("""
         color: #f1c40f !important;
         text-shadow: 0 0 10px #f1c40f;
         text-align: center;
+    }
+    p, span, div {
+        color: #ffffff !important;
     }
     
     /* Сайдбар */
@@ -111,17 +134,24 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Фон с глазами и звук мурчания
-st.markdown("""
+# Фон с глазами и звук мурчания (вставляем через iframe, чтобы Streamlit не вырезал)
+st.components.v1.html("""
 <div class="eye-bg">
     <div class="eye"></div>
     <div class="eye"></div>
 </div>
-
+<style>
+    body { margin: 0; background: transparent; }
+    .eye-bg { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100vw; height: 100vh; z-index: -1; display: flex; justify-content: center; align-items: center; gap: 100px; opacity: 0.15; pointer-events: none; }
+    .eye { position: relative; width: 180px; height: 90px; background: #000; border: 3px solid #f1c40f; border-radius: 50% 50% 0 0; box-shadow: 0 0 50px #f1c40f; animation: blink 6s infinite; }
+    .eye::before { content: ''; position: absolute; width: 70px; height: 70px; background: radial-gradient(circle, #f1c40f, #000); border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); animation: look 4s infinite alternate ease-in-out; }
+    @keyframes blink { 0%, 90%, 100% { height: 90px; } 95% { height: 10px; box-shadow: 0 0 10px #f1c40f; } }
+    @keyframes look { 0% { transform: translate(-50%, -50%) translateX(-30px); } 100% { transform: translate(-50%, -50%) translateX(30px); } }
+</style>
 <audio id="purr-sound" loop>
     <source src="https://www.soundjay.com/ambient/cat-purring-1.mp3" type="audio/mpeg">
 </audio>
-""", unsafe_allow_html=True)
+""", height=0)
 
 st.title("🍪 Cookie AI - Assasin Assistant")
 st.caption("Твой персональный ассистент")
@@ -336,12 +366,12 @@ if prompt:
 
     with st.chat_message("assistant", avatar="ava.png"):
         # Включаем мурчание
-        st.markdown("""
+        st.components.v1.html("""
         <script>
-            var audio = document.getElementById('purr-sound');
+            var audio = parent.document.getElementById('purr-sound');
             if (audio) { audio.volume = 0.2; audio.play(); }
         </script>
-        """, unsafe_allow_html=True)
+        """, height=0)
         
         with st.spinner("Assasin AI думает..."):
             try:
@@ -379,12 +409,12 @@ if prompt:
                     save_message(st.session_state.current_chat_id, "assistant", answer)
                 
                 # Выключаем мурчание
-                st.markdown("""
+                st.components.v1.html("""
                 <script>
-                    var audio = document.getElementById('purr-sound');
+                    var audio = parent.document.getElementById('purr-sound');
                     if (audio) { audio.pause(); }
                 </script>
-                """, unsafe_allow_html=True)
+                """, height=0)
                 
                 st.rerun()
             except Exception as e:
