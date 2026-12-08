@@ -1,7 +1,6 @@
 import streamlit as st
 from groq import Groq
 import os
-import json
 from duckduckgo_search import DDGS
 
 # --- НАСТРОЙКИ ---
@@ -27,59 +26,18 @@ system_prompt = """
 7. Если ты не уверен в факте из поиска, лучше скажи "Я не нашел точной информации", чем выдумывай.
 """
 
-# --- ФУНКЦИЯ ПАМЯТИ (Сохранение в файл) ---
-import streamlit.components.v1 as components
-
-# --- ФУНКЦИЯ ПАМЯТИ (Через LocalStorage браузера) ---
-# Это работает так: мы сохраняем историю в браузере пользователя. 
-# Даже если сервер перезагрузится, браузер отдаст историю обратно.
-
+# Загружаем историю (только в рамках текущей сессии)
 if "messages" not in st.session_state:
-    # Пытаемся загрузить из браузера (если это первый запуск - пустой список)
     st.session_state.messages = [{"role": "system", "content": system_prompt}]
-    
-# Компонент для синхронизации с LocalStorage
-def save_to_local_storage():
-    # Превращаем историю в JSON строку
-    history_json = json.dumps(st.session_state.messages, ensure_ascii=False)
-    # Отправляем в браузер (JS код)
-    components.html(
-        f"""
-        <script>
-            localStorage.setItem('cookie_ai_history', `{history_json}`);
-        </script>
-        """,
-        height=0,
-    )
-
-def load_from_local_storage():
-    # Пытаемся прочитать из браузера
-    # (В Streamlit это сложно сделать напрямую, поэтому используем костыль с сессией)
-    # На практике проще использовать st.query_params, но давай сделаем через JS
-    pass
-
-def load_memory():
-    if os.path.exists(MEMORY_FILE):
-        with open(MEMORY_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return [{"role": "system", "content": system_prompt}]
-
-def save_memory(messages):
-    with open(MEMORY_FILE, "w", encoding="utf-8") as f:
-        json.dump(messages, f, ensure_ascii=False, indent=2)
-
-# Загружаем историю
-if "messages" not in st.session_state:
-    st.session_state.messages = load_memory()
 
 # --- ФУНКЦИЯ ПОИСКА В ИНТЕРНЕТЕ ---
 def search_internet(query):
     try:
-        results = DDGS().text(query, max_results=3)
+        # Ищем на русском языке, чтобы получать актуальные русскоязычные новости
+        results = DDGS().text(query, max_results=3, region="ru-ru")
         if not results:
             return "Ничего не найдено."
         
-        # Собираем текст из результатов
         search_text = "Результаты поиска в интернете:\n"
         for res in results:
             search_text += f"- {res['title']}: {res['body']}\n"
@@ -109,11 +67,10 @@ if prompt := st.chat_input("Напиши Assasin AI..."):
     with st.chat_message("assistant", avatar="ava.png"):
         with st.spinner("Assasin AI думает и ищет информацию..."):
             try:
-                # ШАГ 1: Поиск в интернете (чтобы узнать свежие данные)
+                # ШАГ 1: Поиск в интернете
                 search_results = search_internet(prompt)
                 
                 # ШАГ 2: Формируем запрос к ИИ
-                # Добавляем результаты поиска в скрытом виде
                 temp_messages = st.session_state.messages.copy()
                 temp_messages.append({
                     "role": "user", 
@@ -133,17 +90,8 @@ if prompt := st.chat_input("Напиши Assasin AI..."):
                 # Сохраняем ответ в историю
                 st.session_state.messages.append({"role": "assistant", "content": answer})
                 
-                # Сохраняем в файл (Память)
-                save_memory(st.session_state.messages)
-                
                 # Обновляем страницу, чтобы убрать спиннер
                 st.rerun()
                 
             except Exception as e:
                 st.error(f"Ошибка: {e}")
-
-# Кнопка очистки памяти (опционально)
-if st.sidebar.button("Очистить память"):
-    st.session_state.messages = [{"role": "system", "content": system_prompt}]
-    save_memory(st.session_state.messages)
-    st.rerun()
