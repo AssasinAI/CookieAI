@@ -4,6 +4,7 @@ import os
 import sqlite3
 import base64
 import requests
+import uuid
 from duckduckgo_search import DDGS
 
 # --- НАСТРОЙКИ ---
@@ -13,34 +14,36 @@ st.caption("Твой персональный мультимодальный а�
 
 client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
+# --- УНИКАЛЬНЫЙ ID ПОЛЬЗОВАТЕЛЯ (Чтобы чаты не видели другие) ---
+if "user_id" not in st.session_state:
+    st.session_state.user_id = str(uuid.uuid4())[:8]
+
 # --- БАЗА ДАННЫХ ---
 DB_FILE = "cookie_memory.db"
 
 def init_db():
     conn = sqlite3.connect(DB_FILE)
     c = conn.cursor()
-    # Таблица чатов
     c.execute('''CREATE TABLE IF NOT EXISTS chats
-                 (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)''')
-    # Таблица сообщений
+                 (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, title TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)''')
     c.execute('''CREATE TABLE IF NOT EXISTS messages
                  (id INTEGER PRIMARY KEY AUTOINCREMENT, chat_id INTEGER, role TEXT, content TEXT, image_path TEXT)''')
     conn.commit()
     conn.close()
 
-def create_chat(title="Новый чат"):
+def create_chat(user_id, title="Новый чат"):
     conn = sqlite3.connect(DB_FILE)
     c = conn.cursor()
-    c.execute("INSERT INTO chats (title) VALUES (?)", (title,))
+    c.execute("INSERT INTO chats (user_id, title) VALUES (?, ?)", (user_id, title))
     conn.commit()
     chat_id = c.lastrowid
     conn.close()
     return chat_id
 
-def get_chats():
+def get_chats(user_id):
     conn = sqlite3.connect(DB_FILE)
     c = conn.cursor()
-    c.execute("SELECT id, title FROM chats ORDER BY id DESC")
+    c.execute("SELECT id, title FROM chats WHERE user_id = ? ORDER BY id DESC", (user_id,))
     rows = c.fetchall()
     conn.close()
     return rows
@@ -65,44 +68,39 @@ init_db()
 
 # --- ПРОМПТ ---
 system_prompt = """
-Ты — Assasin AI (Ассасин), умный и надежный цифровой ассистент из Cookie AI. 
+Ты — Assasin AI, умный и надежный ассистент из Cookie AI. 
 Твой характер: доброжелательный, спокойный, но при этом серьезный.
 СЕГОДНЯШНЯЯ ДАТА: 8 декабря 2026 года.
-1. Давай развернутые ответы, приводи примеры.
+1. Давай развернутые ответы.
 2. Используй эмодзи умеренно.
 3. Если тебя спрашивают, кто ты — отвечай, что ты Assasin AI.
 4. Не выдумывай факты. Если не знаешь — скажи "Я не нашел информации".
-5. Если пользователь прислал картинку, опиши её.
 """
 
-# --- ГЕНЕРАЦИЯ КАРТИНОК ---
 def generate_image(prompt):
     url = f"https://image.pollinations.ai/prompt/{requests.utils.quote(prompt)}?width=1024&height=1024&nologo=true"
     return url
 
-# --- БОКОВАЯ ПАНЕЛЬ (ЧАТЫ) ---
+# --- БОКОВАЯ ПАНЕЛЬ ---
 with st.sidebar:
     st.header("Чаты")
     
-    # Инициализация текущего чата
     if "current_chat_id" not in st.session_state:
-        chats = get_chats()
+        chats = get_chats(st.session_state.user_id)
         if not chats:
-            new_id = create_chat("Первый чат")
+            new_id = create_chat(st.session_state.user_id, "Первый чат")
             st.session_state.current_chat_id = new_id
         else:
             st.session_state.current_chat_id = chats[0][0]
 
-    # Кнопка создания нового чата
     if st.button("➕ Создать новый чат", use_container_width=True):
-        new_id = create_chat()
+        new_id = create_chat(st.session_state.user_id)
         st.session_state.current_chat_id = new_id
         st.rerun()
     
     st.divider()
     
-    # Список чатов
-    chats = get_chats()
+    chats = get_chats(st.session_state.user_id)
     for chat_id, title in chats:
         is_active = (chat_id == st.session_state.current_chat_id)
         btn_label = f"✅ {title}" if is_active else f"💬 {title}"
@@ -136,9 +134,12 @@ with col1:
     prompt = st.chat_input("Напиши Assasin AI...")
 
 with col2:
-    uploaded_file = st.file_uploader("Фото", type=["jpg", "png", "jpeg"], label_visibility="collapsed")
+    if "uploader_key" not in st.session_state:
+        st.session_state.uploader_key = 0
+        
+    uploaded_file = st.file_uploader("Фото", type=["jpg", "png", "jpeg"], label_visibility="collapsed", key=f"uploader_{st.session_state.uploader_key}")
 
-# --- ОБРАБОТКА ФОТО ---
+# --- ОБРАБОТКА ФОТО (С ФИКСОМ СБРОСА) ---
 if uploaded_file is not None:
     img_path = f"uploaded_{st.session_state.current_chat_id}.jpg"
     with open(img_path, "wb") as f:
@@ -150,7 +151,7 @@ if uploaded_file is not None:
                 base64_image = base64.b64encode(image_file.read()).decode('utf-8')
             
             response = client.chat.completions.create(
-                model="qwen/qwen3.8-27b", # Актуальная модель для фото
+                model="qwen/qwen3.8-27b",
                 messages=[
                     {"role": "user", "content": [
                         {"type": "text", "text": "Опиши, что на этом фото."},
@@ -162,7 +163,12 @@ if uploaded_file is not None:
             answer = response.choices[0].message.content
             save_message(st.session_state.current_chat_id, "user", "Отправил фото", img_path)
             save_message(st.session_state.current_chat_id, "assistant", answer)
+            
+            # ⚡️ ФИКС: Удаляем файл и сбрасываем загрузчик
+            os.remove(img_path)
+            st.session_state.uploader_key += 1 
             st.rerun()
+            
         except Exception as e:
             st.error(f"Ошибка анализа фото: {e}")
 
@@ -188,7 +194,7 @@ if prompt:
                     temp_messages.append({"role": "user", "content": prompt})
 
                     response = client.chat.completions.create(
-                        model="openai/gpt-oss-120b", # Актуальная модель для текста
+                        model="openai/gpt-oss-120b",
                         messages=temp_messages,
                         max_tokens=2048,
                         temperature=0.6
