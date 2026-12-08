@@ -6,6 +6,8 @@ import base64
 import requests
 import uuid
 from duckduckgo_search import DDGS
+from PIL import Image
+import io
 
 # --- НАСТРОЙКИ ---
 st.set_page_config(page_title="Cookie AI", page_icon="ava.png", layout="wide")
@@ -104,9 +106,25 @@ system_prompt = """
 2. Ты не помогаешь с реальным доксингом или незаконными действиями.
 """
 
+# --- ГЕНЕРАЦИЯ КАРТИНОК (HUGGING FACE) ---
 def generate_image(prompt):
-    url = f"https://image.pollinations.ai/prompt/{requests.utils.quote(prompt)}?width=1024&height=1024&nologo=true&model=flux"
-    return url
+    # ⚠️ ВСТАВЬ СВОЙ ТОКЕН СЮДА
+    HF_TOKEN = os.environ.get("HF_TOKEN")
+    
+    API_URL = "https://api-inference.huggingface.co/models/black-forest-labs/FLUX.1-schnell"
+    headers = {"Authorization": f"Bearer {HF_TOKEN}"}
+    
+    try:
+        response = requests.post(API_URL, headers=headers, json={"inputs": prompt})
+        response.raise_for_status()
+        
+        filename = f"generated_{uuid.uuid4().hex[:8]}.jpg"
+        with open(filename, "wb") as f:
+            f.write(response.content)
+        return filename
+    except Exception as e:
+        print(f"Ошибка HF: {e}")
+        return None
 
 # --- БОКОВАЯ ПАНЕЛЬ ---
 with st.sidebar:
@@ -209,23 +227,24 @@ if prompt:
         with st.spinner("Assasin AI думает..."):
             try:
                 if "нарисуй" in prompt.lower() or "сгенерируй" in prompt.lower():
-                    with st.spinner("Перевожу запрос и генерирую..."):
-                        # 1. Просим ИИ перевести запрос на английский
+                    with st.spinner("Перевожу запрос и генерирую картинку..."):
+                        # Перевод на английский
                         translation_response = client.chat.completions.create(
                             model="openai/gpt-oss-120b",
-                            messages=[{"role": "user", "content": f"Extract the main keywords for an image generator from this text and translate them to English. Return ONLY the keywords, separated by commas, without any other text: {prompt}"}],
+                            messages=[{"role": "user", "content": f"Extract the main keywords for an image generator from this text and translate them to English. Return ONLY the keywords: {prompt}"}],
                             max_tokens=50
                         )
                         english_prompt = translation_response.choices[0].message.content.strip()
                         
-                        # 2. Генерируем картинку
-                        image_url = generate_image(english_prompt)
+                        # Генерация через HF
+                        image_filename = generate_image(english_prompt)
                         
-                        st.markdown(f"Вот твоя картинка по запросу *'{prompt}'*:")
-                        st.image(image_url, width=400)
-                        
-                        # 3. Сохраняем в историю
-                        save_message(st.session_state.current_chat_id, "assistant", f"![Картинка]({image_url})")
+                        if image_filename:
+                            st.markdown(f"Вот твоя картинка по запросу *'{prompt}'*:")
+                            st.image(image_filename, width=400)
+                            save_message(st.session_state.current_chat_id, "assistant", f"![Картинка]({image_filename})")
+                        else:
+                            st.error("HF не смог сгенерировать картинку. Попробуй еще раз.")
                 else:
                     temp_messages = [{"role": "system", "content": system_prompt}]
                     for h in history:
