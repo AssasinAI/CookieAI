@@ -234,7 +234,7 @@ if prompt:
                         
                         # 3. Сохраняем в историю
                         save_message(st.session_state.current_chat_id, "assistant", f"![Картинка]({image_url})")
-                else:
+                        else:
                     temp_messages = [{"role": "system", "content": system_prompt}]
                     for h in history:
                         temp_messages.append({"role": h["role"], "content": h["content"]})
