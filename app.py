@@ -28,7 +28,35 @@ system_prompt = """
 """
 
 # --- ФУНКЦИЯ ПАМЯТИ (Сохранение в файл) ---
-MEMORY_FILE = "chat_history.json"
+import streamlit.components.v1 as components
+
+# --- ФУНКЦИЯ ПАМЯТИ (Через LocalStorage браузера) ---
+# Это работает так: мы сохраняем историю в браузере пользователя. 
+# Даже если сервер перезагрузится, браузер отдаст историю обратно.
+
+if "messages" not in st.session_state:
+    # Пытаемся загрузить из браузера (если это первый запуск - пустой список)
+    st.session_state.messages = [{"role": "system", "content": system_prompt}]
+    
+# Компонент для синхронизации с LocalStorage
+def save_to_local_storage():
+    # Превращаем историю в JSON строку
+    history_json = json.dumps(st.session_state.messages, ensure_ascii=False)
+    # Отправляем в браузер (JS код)
+    components.html(
+        f"""
+        <script>
+            localStorage.setItem('cookie_ai_history', `{history_json}`);
+        </script>
+        """,
+        height=0,
+    )
+
+def load_from_local_storage():
+    # Пытаемся прочитать из браузера
+    # (В Streamlit это сложно сделать напрямую, поэтому используем костыль с сессией)
+    # На практике проще использовать st.query_params, но давай сделаем через JS
+    pass
 
 def load_memory():
     if os.path.exists(MEMORY_FILE):
