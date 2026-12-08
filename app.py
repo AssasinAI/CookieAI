@@ -14,7 +14,7 @@ st.caption("Твой персональный мультимодальный а�
 
 client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
-# --- УНИКАЛЬНЫЙ ID ПОЛЬЗОВАТЕЛЯ (Чтобы чаты не видели другие) ---
+# --- УНИКАЛЬНЫЙ ID ПОЛЬЗОВАТЕЛЯ ---
 if "user_id" not in st.session_state:
     st.session_state.user_id = str(uuid.uuid4())[:8]
 
@@ -24,10 +24,18 @@ DB_FILE = "cookie_memory.db"
 def init_db():
     conn = sqlite3.connect(DB_FILE)
     c = conn.cursor()
+    # Создаем таблицы, если их нет
     c.execute('''CREATE TABLE IF NOT EXISTS chats
-                 (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, title TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)''')
+                 (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)''')
     c.execute('''CREATE TABLE IF NOT EXISTS messages
                  (id INTEGER PRIMARY KEY AUTOINCREMENT, chat_id INTEGER, role TEXT, content TEXT, image_path TEXT)''')
+    
+    # ПРОВЕРКА И ДОБАВЛЕНИЕ КОЛОНКИ user_id (чтобы не было ошибки)
+    try:
+        c.execute("SELECT user_id FROM chats LIMIT 1")
+    except sqlite3.OperationalError:
+        c.execute("ALTER TABLE chats ADD COLUMN user_id TEXT")
+        
     conn.commit()
     conn.close()
 
@@ -139,7 +147,7 @@ with col2:
         
     uploaded_file = st.file_uploader("Фото", type=["jpg", "png", "jpeg"], label_visibility="collapsed", key=f"uploader_{st.session_state.uploader_key}")
 
-# --- ОБРАБОТКА ФОТО (С ФИКСОМ СБРОСА) ---
+# --- ОБРАБОТКА ФОТО ---
 if uploaded_file is not None:
     img_path = f"uploaded_{st.session_state.current_chat_id}.jpg"
     with open(img_path, "wb") as f:
@@ -164,7 +172,7 @@ if uploaded_file is not None:
             save_message(st.session_state.current_chat_id, "user", "Отправил фото", img_path)
             save_message(st.session_state.current_chat_id, "assistant", answer)
             
-            # ⚡️ ФИКС: Удаляем файл и сбрасываем загрузчик
+            # Сброс загрузчика
             os.remove(img_path)
             st.session_state.uploader_key += 1 
             st.rerun()
