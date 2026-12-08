@@ -112,7 +112,7 @@ system_prompt = """
 
 
 def generate_image(prompt):
-    url = f"https://image.pollinations.ai/prompt/{requests.utils.quote(prompt)}?width=1024&height=1024&nologo=true"
+    url = f"https://image.pollinations.ai/prompt/{requests.utils.quote(prompt)}?width=1024&height=1024&nologo=true&model=flux"
     return url
 
 # --- БОКОВАЯ ПАНЕЛЬ ---
