@@ -16,31 +16,35 @@ st.markdown("""
 <style>
     /* Черный фон */
     .stApp {
-        background-color: #000000;
+        background-color: #050505;
         color: #ffffff;
-        overflow: hidden;
     }
     
-    /* Анимированные глаза на фоне */
-    .eyes-bg {
+    /* Анимированный фон с глазами */
+    .eye-bg {
         position: fixed;
-        top: 0; left: 0; width: 100vw; height: 100vh;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100vw; height: 100vh;
         z-index: -1;
-        overflow: hidden;
-        pointer-events: none;
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 50px;
+        gap: 80px;
+        opacity: 0.15; 
+        pointer-events: none;
     }
+    
     .eye {
         position: relative;
-        width: 150px; height: 75px;
-        background: rgba(255, 255, 255, 0.05);
+        width: 160px; height: 80px;
+        background: #000;
+        border: 3px solid #f1c40f;
         border-radius: 50% 50% 0 0;
+        box-shadow: 0 0 40px #f1c40f;
         animation: blink 5s infinite;
-        box-shadow: 0 0 50px rgba(255, 255, 0, 0.2);
     }
+    
     .eye::before {
         content: '';
         position: absolute;
@@ -49,76 +53,78 @@ st.markdown("""
         border-radius: 50%;
         top: 50%; left: 50%;
         transform: translate(-50%, -50%);
-        animation: lookAround 6s infinite alternate ease-in-out;
+        animation: look 6s infinite alternate ease-in-out;
     }
     
     @keyframes blink {
-        0%, 90%, 100% { height: 75px; }
-        95% { height: 10px; }
-    }
-    @keyframes lookAround {
-        0% { transform: translate(-50%, -50%) translateX(-15px); }
-        100% { transform: translate(-50%, -50%) translateX(15px); }
+        0%, 90%, 100% { height: 80px; }
+        95% { height: 10px; box-shadow: 0 0 10px #f1c40f; }
     }
     
-    /* Стили для сообщений чата */
+    @keyframes look {
+        0% { transform: translate(-50%, -50%) translateX(-25px); }
+        100% { transform: translate(-50%, -50%) translateX(25px); }
+    }
+
+    /* Стили для сообщений */
     .stChatMessage {
-        background-color: rgba(255, 255, 255, 0.05);
-        border-radius: 15px;
-        padding: 10px;
-        border: 1px solid rgba(241, 196, 15, 0.2);
-        backdrop-filter: blur(10px);
+        background-color: rgba(20, 20, 20, 0.8) !important;
+        border: 1px solid rgba(241, 196, 15, 0.3) !important;
+        border-radius: 15px !important;
     }
     
     /* Поле ввода */
     .stChatInput {
-        background-color: rgba(20, 20, 20, 0.8) !important;
-        color: white !important;
-        border-radius: 20px !important;
+        background-color: rgba(0, 0, 0, 0.8) !important;
+        border: 1px solid #f1c40f !important;
+        border-radius: 10px !important;
     }
     
-    /* Заголовки */
+    /* Кнопки (Неоновый стиль) */
+    .stButton>button {
+        background-color: transparent !important;
+        color: #f1c40f !important;
+        border: 1px solid #f1c40f !important;
+        border-radius: 8px !important;
+        box-shadow: 0 0 5px #f1c40f, inset 0 0 5px #f1c40f !important;
+        transition: all 0.3s ease !important;
+        font-weight: bold;
+    }
+    .stButton>button:hover {
+        background-color: #f1c40f !important;
+        color: #000 !important;
+        box-shadow: 0 0 20px #f1c40f, inset 0 0 10px #f1c40f !important;
+    }
+    
+    /* Заголовок */
     h1 {
-        background: -webkit-linear-gradient(45deg, #f1c40f, #ff6b6b);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        font-weight: 800;
+        color: #f1c40f !important;
+        text-shadow: 0 0 10px #f1c40f;
+        text-align: center;
     }
     
     /* Сайдбар */
     [data-testid="stSidebar"] {
-        background-color: rgba(0, 0, 0, 0.8);
-        border-right: 1px solid rgba(241, 196, 15, 0.2);
-    }
-    
-    /* Кнопки */
-    .stButton>button {
-        background: linear-gradient(45deg, #f1c40f, #e67e22);
-        color: black;
-        border: none;
-        border-radius: 10px;
-        font-weight: bold;
-        transition: transform 0.2s;
-    }
-    .stButton>button:hover {
-        transform: scale(1.05);
+        background-color: #000 !important;
+        border-right: 1px solid #f1c40f !important;
     }
 </style>
+""", unsafe_allow_html=True)
 
-<!-- Фон с глазами -->
-<div class="eyes-bg">
+# Фон с глазами и звук мурчания
+st.markdown("""
+<div class="eye-bg">
     <div class="eye"></div>
     <div class="eye"></div>
 </div>
 
-<!-- Звук мурчания (скрытый) -->
 <audio id="purr-sound" loop>
     <source src="https://www.soundjay.com/ambient/cat-purring-1.mp3" type="audio/mpeg">
 </audio>
 """, unsafe_allow_html=True)
 
 st.title("🍪 Cookie AI - Assasin Assistant")
-st.caption("Твой персональный мультимодальный ассистент")
+st.caption("Твой персональный ассистент")
 
 client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
@@ -214,7 +220,7 @@ system_prompt = """
 
 # --- ГЕНЕРАЦИЯ КАРТИНОК (HUGGING FACE) ---
 def generate_image(prompt):
-    HF_TOKEN = os.environ.get("HF_TOKEN") # Токен в Secrets!
+    HF_TOKEN = os.environ.get("HF_TOKEN")
     
     API_URL = "https://api-inference.huggingface.co/models/black-forest-labs/FLUX.1-schnell"
     headers = {"Authorization": f"Bearer {HF_TOKEN}"}
