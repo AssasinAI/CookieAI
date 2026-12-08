@@ -9,8 +9,114 @@ from duckduckgo_search import DDGS
 from PIL import Image
 import io
 
-# --- НАСТРОЙКИ ---
+# --- НАСТРОЙКИ И ДИЗАЙН ---
 st.set_page_config(page_title="Cookie AI", page_icon="ava.png", layout="wide")
+
+st.markdown("""
+<style>
+    /* Черный фон */
+    .stApp {
+        background-color: #000000;
+        color: #ffffff;
+        overflow: hidden;
+    }
+    
+    /* Анимированные глаза на фоне */
+    .eyes-bg {
+        position: fixed;
+        top: 0; left: 0; width: 100vw; height: 100vh;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 50px;
+    }
+    .eye {
+        position: relative;
+        width: 150px; height: 75px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50% 50% 0 0;
+        animation: blink 5s infinite;
+        box-shadow: 0 0 50px rgba(255, 255, 0, 0.2);
+    }
+    .eye::before {
+        content: '';
+        position: absolute;
+        width: 60px; height: 60px;
+        background: radial-gradient(circle, #f1c40f, #000);
+        border-radius: 50%;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        animation: lookAround 6s infinite alternate ease-in-out;
+    }
+    
+    @keyframes blink {
+        0%, 90%, 100% { height: 75px; }
+        95% { height: 10px; }
+    }
+    @keyframes lookAround {
+        0% { transform: translate(-50%, -50%) translateX(-15px); }
+        100% { transform: translate(-50%, -50%) translateX(15px); }
+    }
+    
+    /* Стили для сообщений чата */
+    .stChatMessage {
+        background-color: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 10px;
+        border: 1px solid rgba(241, 196, 15, 0.2);
+        backdrop-filter: blur(10px);
+    }
+    
+    /* Поле ввода */
+    .stChatInput {
+        background-color: rgba(20, 20, 20, 0.8) !important;
+        color: white !important;
+        border-radius: 20px !important;
+    }
+    
+    /* Заголовки */
+    h1 {
+        background: -webkit-linear-gradient(45deg, #f1c40f, #ff6b6b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+    }
+    
+    /* Сайдбар */
+    [data-testid="stSidebar"] {
+        background-color: rgba(0, 0, 0, 0.8);
+        border-right: 1px solid rgba(241, 196, 15, 0.2);
+    }
+    
+    /* Кнопки */
+    .stButton>button {
+        background: linear-gradient(45deg, #f1c40f, #e67e22);
+        color: black;
+        border: none;
+        border-radius: 10px;
+        font-weight: bold;
+        transition: transform 0.2s;
+    }
+    .stButton>button:hover {
+        transform: scale(1.05);
+    }
+</style>
+
+<!-- Фон с глазами -->
+<div class="eyes-bg">
+    <div class="eye"></div>
+    <div class="eye"></div>
+</div>
+
+<!-- Звук мурчания (скрытый) -->
+<audio id="purr-sound" loop>
+    <source src="https://www.soundjay.com/ambient/cat-purring-1.mp3" type="audio/mpeg">
+</audio>
+""", unsafe_allow_html=True)
+
 st.title("🍪 Cookie AI - Assasin Assistant")
 st.caption("Твой персональный мультимодальный ассистент")
 
@@ -88,7 +194,7 @@ system_prompt = """
 2. Не пиши односложно. Избегай ответов вроде "Да" или "Нет" без пояснений.
 3. Используй эмодзи УМЕРЕННО и К МЕСТУ (например, 😊, 🔥, 🤔, ✅).
 4. Если тебя спрашивают, кто ты — отвечай: "Я — Assasin AI, персональный ассистент из Cookie AI". Никогда не упоминай Groq, Llama, OpenAI.
-5. Если тебя спрашивают, кто тебя создал — отвечай: "Меня создал Glitchi, разработчик Cookie AI". Не выдумывай команды инженеров.
+5. Если тебя спрашивают, кто тебя создал — отвечай: "Меня создал Арсений, разработчик Cookie AI". Не выдумывай команды инженеров.
 
 === РАБОТА С ИНФОРМАЦИЕЙ (ЗАЩИТА ОТ ФЕЙКОВ) ===
 1. Если тебе передают результаты поиска из интернета, используй их для ответа, но не говори "я искал в интернете". Отвечай так, будто ты это знаешь.
@@ -108,8 +214,7 @@ system_prompt = """
 
 # --- ГЕНЕРАЦИЯ КАРТИНОК (HUGGING FACE) ---
 def generate_image(prompt):
-    # ⚠️ ВСТАВЬ СВОЙ ТОКЕН СЮДА
-    HF_TOKEN = os.environ.get("HF_TOKEN")
+    HF_TOKEN = os.environ.get("HF_TOKEN") # Токен в Secrets!
     
     API_URL = "https://api-inference.huggingface.co/models/black-forest-labs/FLUX.1-schnell"
     headers = {"Authorization": f"Bearer {HF_TOKEN}"}
@@ -224,11 +329,18 @@ if prompt:
         st.markdown(prompt)
 
     with st.chat_message("assistant", avatar="ava.png"):
+        # Включаем мурчание
+        st.markdown("""
+        <script>
+            var audio = document.getElementById('purr-sound');
+            if (audio) { audio.volume = 0.2; audio.play(); }
+        </script>
+        """, unsafe_allow_html=True)
+        
         with st.spinner("Assasin AI думает..."):
             try:
                 if "нарисуй" in prompt.lower() or "сгенерируй" in prompt.lower():
                     with st.spinner("Перевожу запрос и генерирую картинку..."):
-                        # Перевод на английский
                         translation_response = client.chat.completions.create(
                             model="openai/gpt-oss-120b",
                             messages=[{"role": "user", "content": f"Extract the main keywords for an image generator from this text and translate them to English. Return ONLY the keywords: {prompt}"}],
@@ -236,7 +348,6 @@ if prompt:
                         )
                         english_prompt = translation_response.choices[0].message.content.strip()
                         
-                        # Генерация через HF
                         image_filename = generate_image(english_prompt)
                         
                         if image_filename:
@@ -260,6 +371,14 @@ if prompt:
                     answer = response.choices[0].message.content
                     st.markdown(answer)
                     save_message(st.session_state.current_chat_id, "assistant", answer)
+                
+                # Выключаем мурчание
+                st.markdown("""
+                <script>
+                    var audio = document.getElementById('purr-sound');
+                    if (audio) { audio.pause(); }
+                </script>
+                """, unsafe_allow_html=True)
                 
                 st.rerun()
             except Exception as e:
