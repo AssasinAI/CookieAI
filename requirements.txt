@@ -1,3 +1,5 @@
 streamlit
 groq
-googlesearch-python
+duckduckgo-search
+pillow
+requests
