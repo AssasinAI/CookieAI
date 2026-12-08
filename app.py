@@ -216,11 +216,12 @@ if prompt:
     with st.chat_message("assistant", avatar="ava.png"):
         with st.spinner("Assasin AI думает..."):
             try:
-                if "нарисуй" in prompt.lower() or "сгенерируй" in prompt.lower():
+                    if "нарисуй" in prompt.lower() or "сгенерируй" in prompt.lower():
                     image_url = generate_image(prompt)
                     st.markdown(f"Вот твоя картинка по запросу *'{prompt}'*:")
                     st.image(image_url, width=400)
-                    save_message(st.session_state.current_chat_id, "assistant", f"Сгенерировал картинку: {prompt}")
+                    # ⚡️ ФИКС: Сохраняем текст И ссылку на картинку в базу
+                    save_message(st.session_state.current_chat_id, "assistant", f"![Сгенерированная картинка]({image_url})\n\n*Сгенерировано по запросу: {prompt}*")
                 else:
                     temp_messages = [{"role": "system", "content": system_prompt}]
                     for h in history:
