@@ -216,12 +216,24 @@ if prompt:
     with st.chat_message("assistant", avatar="ava.png"):
         with st.spinner("Assasin AI думает..."):
             try:
-                if "нарисуй" in prompt.lower() or "сгенерируй" in prompt.lower():
-                    image_url = generate_image(prompt)
-                    st.markdown(f"Вот твоя картинка по запросу *'{prompt}'*:")
-                    st.image(image_url, width=400)
-                    # ⚡️ ФИКС: Сохраняем текст И ссылку на картинку в базу
-                    save_message(st.session_state.current_chat_id, "assistant", f"![Сгенерированная картинка]({image_url})\n\n*Сгенерировано по запросу: {prompt}*")
+                 if "нарисуй" in prompt.lower() or "сгенерируй" in prompt.lower():
+                    with st.spinner("Перевожу запрос и генерирую..."):
+                        # 1. Просим ИИ перевести запрос на английский
+                        translation_response = client.chat.completions.create(
+                            model="openai/gpt-oss-120b",
+                            messages=[{"role": "user", "content": f"Переведи на английский язык этот запрос для генератора картинок. Верни ТОЛЬКО перевод, без лишних слов: {prompt}"}],
+                            max_tokens=50
+                        )
+                        english_prompt = translation_response.choices[0].message.content.strip()
+                        
+                        # 2. Генерируем картинку
+                        image_url = generate_image(english_prompt)
+                        
+                        st.markdown(f"Вот твоя картинка по запросу *'{prompt}'*:")
+                        st.image(image_url, width=400)
+                        
+                        # 3. Сохраняем в историю
+                        save_message(st.session_state.current_chat_id, "assistant", f"![Картинка]({image_url})")
                 else:
                     temp_messages = [{"role": "system", "content": system_prompt}]
                     for h in history:
