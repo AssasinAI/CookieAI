@@ -301,34 +301,20 @@ if st.session_state.get("play_meow"):
 
 
 # HTML-скрипт для мягкого мурчания во время раздумий
-PURR_SCRIPT = """
-<script>
-try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    const mainGain = ctx.createGain();
-
-    osc.type = 'sawtooth';
-    osc.frequency.value = 26; // Низкая частота кошачьего мурчания
-
-    lfo.type = 'sine';
-    lfo.frequency.value = 1.6; // Ритм вдоха-выдоха при мурлыканье
-
-    mainGain.gain.value = 0.05; // Тихое фоновое мурчание
-    lfoGain.gain.value = 0.04;
-
-    lfo.connect(lfoGain);
-    lfoGain.connect(mainGain.gain);
-    osc.connect(mainGain);
-    mainGain.connect(ctx.destination);
-
-    osc.start();
-    lfo.start();
-} catch(e) {}
-</script>
-"""
+# HTML-скрипт для живого мурчания из файла purr.mp3 во время раздумий
+PURR_SCRIPT = ""
+if os.path.exists("purr.mp3"):
+    with open("purr.mp3", "rb") as f:
+        purr_b64 = base64.b64encode(f.read()).decode()
+    PURR_SCRIPT = f"""
+    <audio id="purr-audio" autoplay loop>
+        <source src="data:audio/mp3;base64,{purr_b64}" type="audio/mp3">
+    </audio>
+    <script>
+        var p = document.getElementById("purr-audio");
+        if (p) {{ p.volume = 0.2; }}
+    </script>
+    """
 
 # --- ФОТО ---
 if uploaded_file is not None:
