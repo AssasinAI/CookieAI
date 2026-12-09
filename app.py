@@ -16,27 +16,83 @@ st.markdown("""
     /* Темный фон */
     .stApp { background-color: #050505 !important; color: #ffffff !important; }
     
-    /* Анимация глаз (используем фиксированный фон) */
-    .eye-bg {
-        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-        width: 100vw; height: 100vh; z-index: -1; display: flex;
-        justify-content: center; align-items: center; gap: 100px;
-        opacity: 0.15; pointer-events: none;
+        /* --- ПИКСЕЛЬНЫЕ ЖЁЛТЫЕ ГЛАЗА С ЧЁРНЫМИ ЗРАЧКАМИ --- */
+    .pixel-eyes-bg {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        z-index: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 110px;
+        opacity: 0.75;
+        pointer-events: none;
     }
-    .eye {
-        width: 180px; height: 90px; background: #000;
-        border: 3px solid #f1c40f; border-radius: 50% 50% 0 0;
-        box-shadow: 0 0 50px #f1c40f; animation: blink 6s infinite;
+
+    @media (min-width: 768px) {
+        [data-testid="stSidebar"][aria-expanded="true"] ~ div .pixel-eyes-bg {
+            padding-left: 21rem;
+        }
+    }
+
+    .pixel-eye {
+        width: 140px;
+        height: 80px;
+        background-color: #f1c40f !important;
+        box-shadow: 
+            8px 0 0 #f1c40f, -8px 0 0 #f1c40f, 
+            0 8px 0 #f1c40f, 0 -8px 0 #f1c40f,
+            0 0 30px rgba(241, 196, 15, 0.7);
         position: relative;
+        overflow: hidden;
+        animation: pixel-blink 5s steps(1) infinite;
     }
-    .eye::before {
-        content: ''; position: absolute; width: 70px; height: 70px;
-        background: radial-gradient(circle, #f1c40f, #000);
-        border-radius: 50%; top: 50%; left: 50%;
-        transform: translate(-50%, -50%); animation: look 4s infinite alternate ease-in-out;
+
+    .pixel-eye::before {
+        content: '';
+        position: absolute;
+        width: 40px;
+        height: 44px;
+        background-color: #050505 !important;
+        top: 18px;
+        left: 50px;
+        animation: pixel-look 4s steps(1) infinite;
     }
-    @keyframes blink { 0%, 90%, 100% { height: 90px; } 95% { height: 10px; } }
-    @keyframes look { 0% { transform: translate(-50%, -50%) translateX(-30px); } 100% { transform: translate(-50%, -50%) translateX(30px); } }
+
+    @keyframes pixel-blink {
+        0%, 92%, 100% { height: 80px; }
+        94%, 98% { height: 8px; }
+    }
+
+    @keyframes pixel-look {
+        0%, 100% { transform: translateX(0px); }
+        25% { transform: translateX(-28px); }
+        50% { transform: translateX(28px); }
+        75% { transform: translateX(0px) translateY(-8px); }
+    }
+
+    /* --- ПОЛУПРОЗРАЧНЫЕ СООБЩЕНИЯ В ЧАТЕ --- */
+    .stMainBlockContainer {
+        position: relative;
+        z-index: 1;
+    }
+
+    [data-testid="stChatMessage"] {
+        background-color: rgba(15, 15, 15, 0.55) !important;
+        backdrop-filter: blur(6px) !important;
+        -webkit-backdrop-filter: blur(6px) !important;
+        border: 1px solid rgba(241, 196, 15, 0.4) !important;
+        border-radius: 10px !important;
+        padding: 15px !important;
+        margin-bottom: 12px !important;
+    }
+
+    [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+        background-color: rgba(241, 196, 15, 0.08) !important;
+        border: 1px solid rgba(241, 196, 15, 0.7) !important;
+    }
+
 
     /* ТЕКСТ (Везде белый, заголовки желтые) */
     p, span, div, label, h2, h3, h4, h5, h6, li, a { color: #ffffff !important; }
