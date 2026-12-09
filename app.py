@@ -283,10 +283,69 @@ with col2:
     if "uploader_key" not in st.session_state: st.session_state.uploader_key = 0
     uploaded_file = st.file_uploader("Фото", type=["jpg", "png", "jpeg"], label_visibility="collapsed", key=f"uploader_{st.session_state.uploader_key}")
 
+# --- ЗВУК ТИХОГО "МЯУ" ПОСЛЕ ОТВЕТА ---
+if st.session_state.get("play_meow"):
+    st.session_state.play_meow = False
+    st.components.v1.html("""
+    <script>
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const now = ctx.currentTime;
+        // Плавная интонация короткого тихого "мяу"
+        osc.frequency.setValueAtTime(460, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.12);
+        osc.frequency.exponentialRampToValueAtTime(360, now + 0.38);
+        // Тихая громкость (0.08)
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.42);
+    } catch(e) {}
+    </script>
+    """, height=0)
+
+# HTML-скрипт для мягкого мурчания во время раздумий
+PURR_SCRIPT = """
+<script>
+try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const mainGain = ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.value = 26; // Низкая частота кошачьего мурчания
+
+    lfo.type = 'sine';
+    lfo.frequency.value = 1.6; // Ритм вдоха-выдоха при мурлыканье
+
+    mainGain.gain.value = 0.05; // Тихое фоновое мурчание
+    lfoGain.gain.value = 0.04;
+
+    lfo.connect(lfoGain);
+    lfoGain.connect(mainGain.gain);
+    osc.connect(mainGain);
+    mainGain.connect(ctx.destination);
+
+    osc.start();
+    lfo.start();
+} catch(e) {}
+</script>
+"""
+
 # --- ФОТО ---
 if uploaded_file is not None:
     img_path = f"uploaded_{st.session_state.current_chat_id}.jpg"
     with open(img_path, "wb") as f: f.write(uploaded_file.getbuffer())
+    purr_box = st.empty()
+    with purr_box: st.components.v1.html(PURR_SCRIPT, height=0)
     with st.spinner("Анализирую фото..."):
         try:
             with open(img_path, "rb") as image_file: base64_image = base64.b64encode(image_file.read()).decode('utf-8')
@@ -298,15 +357,22 @@ if uploaded_file is not None:
             answer = response.choices[0].message.content
             save_message(st.session_state.current_chat_id, "user", "Фото", img_path)
             save_message(st.session_state.current_chat_id, "assistant", answer)
-            os.remove(img_path); st.session_state.uploader_key += 1; st.rerun()
-        except Exception as e: st.error(f"Ошибка: {e}")
+            os.remove(img_path)
+            st.session_state.uploader_key += 1
+            st.session_state.play_meow = True
+            purr_box.empty()
+            st.rerun()
+        except Exception as e:
+            purr_box.empty()
+            st.error(f"Ошибка: {e}")
 
 # --- ТЕКСТ ---
 if prompt:
     save_message(st.session_state.current_chat_id, "user", prompt)
     with st.chat_message("user", avatar="🧑‍💻"): st.markdown(prompt)
     with st.chat_message("assistant", avatar="ava.png"):
-        st.components.v1.html("<script>var audio=parent.document.getElementById('purr-sound');if(audio){audio.volume=0.2;audio.play();}</script>", height=0)
+        purr_box = st.empty()
+        with purr_box: st.components.v1.html(PURR_SCRIPT, height=0)
         with st.spinner("Assasin AI думает..."):
             try:
                 if "нарисуй" in prompt.lower() or "сгенерируй" in prompt.lower():
@@ -325,6 +391,10 @@ if prompt:
                     answer = response.choices[0].message.content
                     st.markdown(answer)
                     save_message(st.session_state.current_chat_id, "assistant", answer)
-                st.components.v1.html("<script>var audio=parent.document.getElementById('purr-sound');if(audio){audio.pause();}</script>", height=0)
+                
+                st.session_state.play_meow = True
+                purr_box.empty()
                 st.rerun()
-            except Exception as e: st.error(f"Ошибка: {e}")
+            except Exception as e:
+                purr_box.empty()
+                st.error(f"Ошибка: {e}")
