@@ -42,10 +42,44 @@ st.markdown("""
     p, span, div, label, h2, h3, h4, h5, h6, li, a { color: #ffffff !important; }
     h1 { color: #f1c40f !important; text-shadow: 0 0 10px #f1c40f; text-align: center; }
 
-    /* ПОЛЕ ВВОДА (Темный фон, белый текст) */
-    .stChatInput { background-color: #111111 !important; border: 1px solid #f1c40f !important; border-radius: 10px !important; }
-    .stChatInput textarea { color: #ffffff !important; caret-color: #f1c40f !important; background-color: transparent !important; }
-    .stChatInput textarea::placeholder { color: #f1c40f !important; opacity: 0.8; }
+       /* 1. ВЕРХНЯЯ ПАНЕЛЬ (ХЕДЕР) */
+    header[data-testid="stHeader"] {
+        background-color: #050505 !important;
+        border-bottom: 1px solid #f1c40f !important;
+    }
+
+    /* 2. ПОЛЕ ВВОДА ЧАТА И ЕГО ВНУТРЕННИЕ КОНТЕЙНЕРЫ */
+    [data-testid="stChatInput"],
+    [data-testid="stChatInput"] > div,
+    [data-testid="stChatInput"] [data-baseweb="textarea"],
+    [data-testid="stChatInput"] [data-baseweb="base-input"] {
+        background-color: #111111 !important;
+        color: #ffffff !important;
+    }
+
+    /* Желтая рамка вокруг всего поля ввода */
+    [data-testid="stChatInput"] > div {
+        border: 1px solid #f1c40f !important;
+        border-radius: 10px !important;
+    }
+
+    /* Сам текст, который вы печатаете, и подсказка (placeholder) */
+    [data-testid="stChatInput"] textarea {
+        color: #ffffff !important;
+        caret-color: #f1c40f !important;
+        background-color: #111111 !important;
+    }
+    [data-testid="stChatInput"] textarea::placeholder {
+        color: #f1c40f !important;
+        opacity: 0.7 !important;
+    }
+
+    /* Кнопка отправки (стрелочка справа) */
+    [data-testid="stChatInputSubmitButton"] {
+        background-color: transparent !important;
+        color: #f1c40f !important;
+    }
+
 
     /* КНОПКИ (Прозрачные с желтой окантовкой) */
     button {
