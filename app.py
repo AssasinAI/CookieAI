@@ -286,29 +286,19 @@ with col2:
 # --- ЗВУК ТИХОГО "МЯУ" ПОСЛЕ ОТВЕТА ---
 if st.session_state.get("play_meow"):
     st.session_state.play_meow = False
-    st.components.v1.html("""
-    <script>
-    try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        const now = ctx.currentTime;
-        // Плавная интонация короткого тихого "мяу"
-        osc.frequency.setValueAtTime(460, now);
-        osc.frequency.exponentialRampToValueAtTime(640, now + 0.12);
-        osc.frequency.exponentialRampToValueAtTime(360, now + 0.38);
-        // Тихая громкость (0.08)
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.08, now + 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.42);
-    } catch(e) {}
-    </script>
-    """, height=0)
+    if os.path.exists("meow.mp3"):
+        with open("meow.mp3", "rb") as f:
+            meow_b64 = base64.b64encode(f.read()).decode()
+        st.components.v1.html(f"""
+        <audio id="meow-audio" autoplay>
+            <source src="data:audio/mp3;base64,{meow_b64}" type="audio/mp3">
+        </audio>
+        <script>
+            var m = document.getElementById("meow-audio");
+            if (m) {{ m.volume = 0.25; }}
+        </script>
+        """, height=0)
+
 
 # HTML-скрипт для мягкого мурчания во время раздумий
 PURR_SCRIPT = """
