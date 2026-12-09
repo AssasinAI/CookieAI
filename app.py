@@ -16,7 +16,7 @@ st.markdown("""
     /* Темный фон */
     .stApp { background-color: #050505 !important; color: #ffffff !important; }
     
-    /* --- ПИКСЕЛЬНЫЕ ЖЁЛТЫЕ ГЛАЗА С ЧЁРНЫМИ ЗРАЧКАМИ --- */
+     /* --- КОШАЧЬИ ПИКСЕЛЬНЫЕ ГЛАЗА --- */
     .pixel-eyes-bg {
         position: fixed;
         inset: 0;
@@ -25,8 +25,8 @@ st.markdown("""
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 110px;
-        opacity: 0.75;
+        gap: 90px;
+        opacity: 0.8;
         pointer-events: none;
     }
 
@@ -37,40 +37,68 @@ st.markdown("""
     }
 
     .pixel-eye {
-        width: 140px;
-        height: 80px;
+        width: 150px;
+        height: 76px;
         background-color: #f1c40f !important;
-        box-shadow: 
-            8px 0 0 #f1c40f, -8px 0 0 #f1c40f, 
-            0 8px 0 #f1c40f, 0 -8px 0 #f1c40f,
-            0 0 30px rgba(241, 196, 15, 0.7);
         position: relative;
         overflow: hidden;
-        animation: pixel-blink 5s steps(1) infinite;
+        filter: drop-shadow(0 0 18px rgba(241, 196, 15, 0.75));
+        animation: cat-blink 5.5s steps(1) infinite;
     }
 
+    /* Пиксельный кошачий прищур (левый глаз) */
+    .pixel-eye:first-child {
+        clip-path: polygon(
+            0% 25%, 10% 25%, 10% 12%, 25% 12%, 25% 0%, 
+            75% 0%, 75% 15%, 90% 15%, 90% 30%, 100% 30%, 
+            100% 70%, 90% 70%, 90% 85%, 75% 85%, 75% 100%, 
+            25% 100%, 25% 85%, 10% 85%, 10% 70%, 0% 70%
+        );
+    }
+
+    /* Зеркальный пиксельный прищур (правый глаз) */
+    .pixel-eye:last-child {
+        clip-path: polygon(
+            0% 30%, 10% 30%, 10% 15%, 25% 15%, 25% 0%, 
+            75% 0%, 75% 12%, 90% 12%, 90% 25%, 100% 25%, 
+            100% 70%, 90% 70%, 90% 85%, 75% 85%, 75% 100%, 
+            25% 100%, 25% 85%, 10% 85%, 10% 70%, 0% 70%
+        );
+    }
+
+    /* Узкий вертикальный кошачий зрачок */
     .pixel-eye::before {
         content: '';
         position: absolute;
-        width: 40px;
-        height: 44px;
+        width: 18px;
+        height: 58px;
         background-color: #050505 !important;
-        top: 18px;
-        left: 50px;
-        animation: pixel-look 4s steps(1) infinite;
+        top: 9px;
+        left: 66px;
+        /* Пиксельное заострение сверху и снизу зрачка */
+        clip-path: polygon(
+            30% 0%, 70% 0%, 
+            70% 15%, 100% 15%, 
+            100% 85%, 70% 85%, 
+            70% 100%, 30% 100%, 
+            30% 85%, 0% 85%, 
+            0% 15%, 30% 15%
+        );
+        animation: cat-look 4.5s steps(1) infinite;
     }
 
-    @keyframes pixel-blink {
-        0%, 92%, 100% { height: 80px; }
-        94%, 98% { height: 8px; }
+    @keyframes cat-blink {
+        0%, 92%, 100% { transform: scaleY(1); }
+        94%, 98% { transform: scaleY(0.1); }
     }
 
-    @keyframes pixel-look {
+    @keyframes cat-look {
         0%, 100% { transform: translateX(0px); }
-        25% { transform: translateX(-28px); }
-        50% { transform: translateX(28px); }
-        75% { transform: translateX(0px) translateY(-8px); }
+        25% { transform: translateX(-32px); }
+        50% { transform: translateX(32px); }
+        75% { transform: translateX(0px); }
     }
+
 
     /* --- ПОЛУПРОЗРАЧНЫЕ СООБЩЕНИЯ В ЧАТЕ --- */
     .stMainBlockContainer {
