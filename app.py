@@ -276,6 +276,7 @@ for msg in history:
         if msg.get("image_path"): st.image(msg["image_path"], width=300)
         st.markdown(msg["content"])
 # Контейнер для новых сообщений (чтобы они появлялись НАД полем ввода)
+# Контейнер для новых сообщений (чтобы они появлялись НАД полем ввода)
 new_messages_box = st.container()
 
 # --- ВВОД ---
@@ -301,48 +302,62 @@ if st.session_state.get("play_meow"):
         </script>
         """, height=0)
 
-
 # HTML-скрипт для мягкого мурчания во время раздумий
-# HTML-скрипт для живого мурчания из файла purr.mp3 во время раздумий
-PURR_SCRIPT = ""
-if os.path.exists("purr.mp3"):
-    with open("purr.mp3", "rb") as f:
-        purr_b64 = base64.b64encode(f.read()).decode()
-    PURR_SCRIPT = f"""
-    <audio id="purr-audio" autoplay loop>
-        <source src="data:audio/mp3;base64,{purr_b64}" type="audio/mp3">
-    </audio>
-    <script>
-        var p = document.getElementById("purr-audio");
-        if (p) {{ p.volume = 0.2; }}
-    </script>
-    """
+PURR_SCRIPT = """
+<script>
+try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const mainGain = ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.value = 26;
+
+    lfo.type = 'sine';
+    lfo.frequency.value = 1.6;
+
+    mainGain.gain.value = 0.05;
+    lfoGain.gain.value = 0.04;
+
+    lfo.connect(lfoGain);
+    lfoGain.connect(mainGain.gain);
+    osc.connect(mainGain);
+    mainGain.connect(ctx.destination);
+
+    osc.start();
+    lfo.start();
+} catch(e) {}
+</script>
+"""
 
 # --- ФОТО ---
 if uploaded_file is not None:
     img_path = f"uploaded_{st.session_state.current_chat_id}.jpg"
     with open(img_path, "wb") as f: f.write(uploaded_file.getbuffer())
-    purr_box = st.empty()
-    with purr_box: st.components.v1.html(PURR_SCRIPT, height=0)
-    with st.spinner("Анализирую фото..."):
-        try:
-            with open(img_path, "rb") as image_file: base64_image = base64.b64encode(image_file.read()).decode('utf-8')
-            response = client.chat.completions.create(
-                model="qwen/qwen3.8-27b",
-                messages=[{"role": "user", "content": [{"type": "text", "text": "Опиши фото."}, {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{base64_image}"}}]}],
-                max_tokens=1024
-            )
-            answer = response.choices[0].message.content
-            save_message(st.session_state.current_chat_id, "user", "Фото", img_path)
-            save_message(st.session_state.current_chat_id, "assistant", answer)
-            os.remove(img_path)
-            st.session_state.uploader_key += 1
-            st.session_state.play_meow = True
-            purr_box.empty()
-            st.rerun()
-        except Exception as e:
-            purr_box.empty()
-            st.error(f"Ошибка: {e}")
+    with new_messages_box:
+        purr_box = st.empty()
+        with purr_box: st.components.v1.html(PURR_SCRIPT, height=0)
+        with st.spinner("Анализирую фото..."):
+            try:
+                with open(img_path, "rb") as image_file: base64_image = base64.b64encode(image_file.read()).decode('utf-8')
+                response = client.chat.completions.create(
+                    model="qwen/qwen3.8-27b",
+                    messages=[{"role": "user", "content": [{"type": "text", "text": "Опиши фото."}, {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{base64_image}"}}]}],
+                    max_tokens=1024
+                )
+                answer = response.choices[0].message.content
+                save_message(st.session_state.current_chat_id, "user", "Фото", img_path)
+                save_message(st.session_state.current_chat_id, "assistant", answer)
+                os.remove(img_path)
+                st.session_state.uploader_key += 1
+                st.session_state.play_meow = True
+                purr_box.empty()
+                st.rerun()
+            except Exception as e:
+                purr_box.empty()
+                st.error(f"Ошибка: {e}")
 
 # --- ТЕКСТ ---
 if prompt:
@@ -350,31 +365,30 @@ if prompt:
     with new_messages_box:
         with st.chat_message("user", avatar="🧑‍💻"): st.markdown(prompt)
         with st.chat_message("assistant", avatar="ava.png"):
-            # ... дальше весь твой старый код с мурчанием и запросом к Groq (сдвинь его на 1 отступ вправо) ...
-        purr_box = st.empty()
-        with purr_box: st.components.v1.html(PURR_SCRIPT, height=0)
-        with st.spinner("Assasin AI думает..."):
-            try:
-                if "нарисуй" in prompt.lower() or "сгенерируй" in prompt.lower():
-                    with st.spinner("Генерирую..."):
-                        trans = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": f"Extract keywords for image generator, translate to English. Return ONLY keywords: {prompt}"}], max_tokens=50)
-                        eng_prompt = trans.choices[0].message.content.strip()
-                        image_filename = generate_image(eng_prompt)
-                        if image_filename:
-                            st.markdown(f"Картинка по запросу *'{prompt}'*:")
-                            st.image(image_filename, width=400)
-                            save_message(st.session_state.current_chat_id, "assistant", f"![Картинка]({image_filename})")
-                        else: st.error("Ошибка генерации.")
-                else:
-                    temp_messages = [{"role": "system", "content": system_prompt}] + [{"role": h["role"], "content": h["content"]} for h in history] + [{"role": "user", "content": prompt}]
-                    response = client.chat.completions.create(model="openai/gpt-oss-120b", messages=temp_messages, max_tokens=2048, temperature=0.6)
-                    answer = response.choices[0].message.content
-                    st.markdown(answer)
-                    save_message(st.session_state.current_chat_id, "assistant", answer)
-                
-                st.session_state.play_meow = True
-                purr_box.empty()
-                st.rerun()
-            except Exception as e:
-                purr_box.empty()
-                st.error(f"Ошибка: {e}")
+            purr_box = st.empty()
+            with purr_box: st.components.v1.html(PURR_SCRIPT, height=0)
+            with st.spinner("Assasin AI думает..."):
+                try:
+                    if "нарисуй" in prompt.lower() or "сгенерируй" in prompt.lower():
+                        with st.spinner("Генерирую..."):
+                            trans = client.chat.completions.create(model="openai/gpt-oss-120b", messages=[{"role": "user", "content": f"Extract keywords for image generator, translate to English. Return ONLY keywords: {prompt}"}], max_tokens=50)
+                            eng_prompt = trans.choices[0].message.content.strip()
+                            image_filename = generate_image(eng_prompt)
+                            if image_filename:
+                                st.markdown(f"Картинка по запросу *'{prompt}'*:")
+                                st.image(image_filename, width=400)
+                                save_message(st.session_state.current_chat_id, "assistant", f"![Картинка]({image_filename})")
+                            else: st.error("Ошибка генерации.")
+                    else:
+                        temp_messages = [{"role": "system", "content": system_prompt}] + [{"role": h["role"], "content": h["content"]} for h in history] + [{"role": "user", "content": prompt}]
+                        response = client.chat.completions.create(model="openai/gpt-oss-120b", messages=temp_messages, max_tokens=2048, temperature=0.6)
+                        answer = response.choices[0].message.content
+                        st.markdown(answer)
+                        save_message(st.session_state.current_chat_id, "assistant", answer)
+                    
+                    st.session_state.play_meow = True
+                    purr_box.empty()
+                    st.rerun()
+                except Exception as e:
+                    purr_box.empty()
+                    st.error(f"Ошибка: {e}")
