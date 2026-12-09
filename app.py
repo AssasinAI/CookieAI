@@ -275,6 +275,8 @@ for msg in history:
     with st.chat_message(msg["role"], avatar=avatar):
         if msg.get("image_path"): st.image(msg["image_path"], width=300)
         st.markdown(msg["content"])
+# Контейнер для новых сообщений (чтобы они появлялись НАД полем ввода)
+new_messages_box = st.container()
 
 # --- ВВОД ---
 col1, col2 = st.columns([4, 1])
@@ -345,8 +347,10 @@ if uploaded_file is not None:
 # --- ТЕКСТ ---
 if prompt:
     save_message(st.session_state.current_chat_id, "user", prompt)
-    with st.chat_message("user", avatar="🧑‍💻"): st.markdown(prompt)
-    with st.chat_message("assistant", avatar="ava.png"):
+    with new_messages_box:
+        with st.chat_message("user", avatar="🧑‍💻"): st.markdown(prompt)
+        with st.chat_message("assistant", avatar="ava.png"):
+            # ... дальше весь твой старый код с мурчанием и запросом к Groq (сдвинь его на 1 отступ вправо) ...
         purr_box = st.empty()
         with purr_box: st.components.v1.html(PURR_SCRIPT, height=0)
         with st.spinner("Assasin AI думает..."):
