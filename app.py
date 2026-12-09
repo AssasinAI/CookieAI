@@ -100,26 +100,28 @@ st.markdown("""
     }
 
 
-    /* --- ПОЛУПРОЗРАЧНЫЕ СООБЩЕНИЯ В ЧАТЕ --- */
+       /* --- ПОЛУПРОЗРАЧНЫЕ СООБЩЕНИЯ В ЧАТЕ --- */
     .stMainBlockContainer {
         position: relative;
         z-index: 1;
     }
 
     [data-testid="stChatMessage"] {
-        background-color: rgba(15, 15, 15, 0.55) !important;
-        backdrop-filter: blur(6px) !important;
-        -webkit-backdrop-filter: blur(6px) !important;
-        border: 1px solid rgba(241, 196, 15, 0.4) !important;
+        background-color: rgba(10, 10, 10, 0.25) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: 1px solid rgba(241, 196, 15, 0.45) !important;
         border-radius: 10px !important;
         padding: 15px !important;
         margin-bottom: 12px !important;
     }
 
+    /* Сообщения пользователя */
     [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
-        background-color: rgba(241, 196, 15, 0.08) !important;
-        border: 1px solid rgba(241, 196, 15, 0.7) !important;
+        background-color: rgba(241, 196, 15, 0.06) !important;
+        border: 1px solid rgba(241, 196, 15, 0.75) !important;
     }
+
 
     /* ТЕКСТ (Везде белый, заголовки желтые) */
     p, span, div, label, h2, h3, h4, h5, h6, li, a { color: #ffffff !important; }
