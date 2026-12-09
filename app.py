@@ -16,7 +16,7 @@ st.markdown("""
     /* Темный фон */
     .stApp { background-color: #050505 !important; color: #ffffff !important; }
     
-     /* --- КОШАЧЬИ ПИКСЕЛЬНЫЕ ГЛАЗА --- */
+    /* --- ДОВОЛЬНЫЕ ПИКСЕЛЬНЫЕ ГЛАЗА (^ ^) --- */
     .pixel-eyes-bg {
         position: fixed;
         inset: 0;
@@ -25,8 +25,8 @@ st.markdown("""
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 90px;
-        opacity: 0.8;
+        gap: 100px;
+        opacity: 0.22; /* Мягкая яркость, чтобы не отвлекать от текста */
         pointer-events: none;
     }
 
@@ -37,67 +37,32 @@ st.markdown("""
     }
 
     .pixel-eye {
-        width: 150px;
-        height: 76px;
+        width: 120px;
+        height: 60px;
         background-color: #f1c40f !important;
         position: relative;
-        overflow: hidden;
-        filter: drop-shadow(0 0 18px rgba(241, 196, 15, 0.75));
-        animation: cat-blink 5.5s steps(1) infinite;
-    }
-
-    /* Пиксельный кошачий прищур (левый глаз) */
-    .pixel-eye:first-child {
+        filter: drop-shadow(0 0 12px rgba(241, 196, 15, 0.5));
+        /* Пиксельная дуга-улыбка (^) без зрачков */
         clip-path: polygon(
-            0% 25%, 10% 25%, 10% 12%, 25% 12%, 25% 0%, 
-            75% 0%, 75% 15%, 90% 15%, 90% 30%, 100% 30%, 
-            100% 70%, 90% 70%, 90% 85%, 75% 85%, 75% 100%, 
-            25% 100%, 25% 85%, 10% 85%, 10% 70%, 0% 70%
+            0% 75%, 15% 75%, 15% 50%, 30% 50%, 30% 25%, 42% 25%, 42% 0%,
+            58% 0%, 58% 25%, 70% 25%, 70% 50%, 85% 50%, 85% 75%, 100% 75%,
+            100% 100%, 75% 100%, 75% 75%, 60% 75%, 60% 50%, 40% 50%,
+            40% 75%, 25% 75%, 25% 100%, 0% 100%
         );
+        animation: happy-bounce 3.5s steps(1) infinite;
     }
 
-    /* Зеркальный пиксельный прищур (правый глаз) */
-    .pixel-eye:last-child {
-        clip-path: polygon(
-            0% 30%, 10% 30%, 10% 15%, 25% 15%, 25% 0%, 
-            75% 0%, 75% 12%, 90% 12%, 90% 25%, 100% 25%, 
-            100% 70%, 90% 70%, 90% 85%, 75% 85%, 75% 100%, 
-            25% 100%, 25% 85%, 10% 85%, 10% 70%, 0% 70%
-        );
-    }
-
-    /* Узкий вертикальный кошачий зрачок */
+    /* Убираем чёрный зрачок */
     .pixel-eye::before {
-        content: '';
-        position: absolute;
-        width: 18px;
-        height: 58px;
-        background-color: #050505 !important;
-        top: 9px;
-        left: 66px;
-        /* Пиксельное заострение сверху и снизу зрачка */
-        clip-path: polygon(
-            30% 0%, 70% 0%, 
-            70% 15%, 100% 15%, 
-            100% 85%, 70% 85%, 
-            70% 100%, 30% 100%, 
-            30% 85%, 0% 85%, 
-            0% 15%, 30% 15%
-        );
-        animation: cat-look 4.5s steps(1) infinite;
+        content: none !important;
     }
 
-    @keyframes cat-blink {
-        0%, 92%, 100% { transform: scaleY(1); }
-        94%, 98% { transform: scaleY(0.1); }
+    /* Лёгкое довольное покачивание */
+    @keyframes happy-bounce {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
     }
 
-    @keyframes cat-look {
-        0%, 100% { transform: translateX(0px); }
-        25% { transform: translateX(-32px); }
-        50% { transform: translateX(32px); }
-        75% { transform: translateX(0px); }
-    }
 
 
        /* --- ПОЛУПРОЗРАЧНЫЕ СООБЩЕНИЯ В ЧАТЕ --- */
