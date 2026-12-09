@@ -16,52 +16,66 @@ st.markdown("""
     /* Темный фон */
     .stApp { background-color: #050505 !important; color: #ffffff !important; }
     
-    /* --- ДОВОЛЬНЫЕ ПИКСЕЛЬНЫЕ ГЛАЗА (^ ^) --- */
-    .pixel-eyes-bg {
+       /* --- ПИКСЕЛЬНАЯ КОШАЧЬЯ МОРДОЧКА (^ ω ^) --- */
+    .pixel-cat-bg {
         position: fixed;
         inset: 0;
         margin: auto;
         z-index: 0;
         display: flex;
+        flex-direction: column;
         justify-content: center;
         align-items: center;
-        gap: 100px;
-        opacity: 0.22; /* Мягкая яркость, чтобы не отвлекать от текста */
+        gap: 28px;
+        opacity: 0.25;
         pointer-events: none;
+        animation: cat-purr-bounce 3s steps(1) infinite;
     }
 
     @media (min-width: 768px) {
-        [data-testid="stSidebar"][aria-expanded="true"] ~ div .pixel-eyes-bg {
+        [data-testid="stSidebar"][aria-expanded="true"] ~ div .pixel-cat-bg {
             padding-left: 21rem;
         }
     }
 
+    .pixel-eyes-row {
+        display: flex;
+        gap: 110px;
+    }
+
+    /* Аккуратный прищуренный глаз (^) */
     .pixel-eye {
-        width: 120px;
-        height: 60px;
+        width: 96px;
+        height: 44px;
         background-color: #f1c40f !important;
-        position: relative;
-        filter: drop-shadow(0 0 12px rgba(241, 196, 15, 0.5));
-        /* Пиксельная дуга-улыбка (^) без зрачков */
+        filter: drop-shadow(0 0 10px rgba(241, 196, 15, 0.5));
         clip-path: polygon(
-            0% 75%, 15% 75%, 15% 50%, 30% 50%, 30% 25%, 42% 25%, 42% 0%,
-            58% 0%, 58% 25%, 70% 25%, 70% 50%, 85% 50%, 85% 75%, 100% 75%,
-            100% 100%, 75% 100%, 75% 75%, 60% 75%, 60% 50%, 40% 50%,
-            40% 75%, 25% 75%, 25% 100%, 0% 100%
+            0% 65%, 16% 65%, 16% 32%, 34% 32%, 34% 0%,
+            66% 0%, 66% 32%, 84% 32%, 84% 65%, 100% 65%,
+            100% 100%, 76% 100%, 76% 65%, 60% 65%, 60% 35%,
+            40% 35%, 40% 65%, 24% 65%, 24% 100%, 0% 100%
         );
-        animation: happy-bounce 3.5s steps(1) infinite;
     }
 
-    /* Убираем чёрный зрачок */
-    .pixel-eye::before {
-        content: none !important;
+    /* Кошачья улыбка в виде тройки (ω) */
+    .pixel-mouth {
+        width: 96px;
+        height: 36px;
+        background-color: #f1c40f !important;
+        filter: drop-shadow(0 0 10px rgba(241, 196, 15, 0.5));
+        clip-path: polygon(
+            0% 0%, 16% 0%, 16% 65%, 38% 65%, 38% 20%,
+            62% 20%, 62% 65%, 84% 65%, 84% 0%, 100% 0%,
+            100% 70%, 86% 70%, 86% 100%, 58% 100%, 58% 65%,
+            42% 65%, 42% 100%, 14% 100%, 14% 70%, 0% 70%
+        );
     }
 
-    /* Лёгкое довольное покачивание */
-    @keyframes happy-bounce {
+    @keyframes cat-purr-bounce {
         0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-6px); }
+        50% { transform: translateY(-5px); }
     }
+
 
 
 
