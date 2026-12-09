@@ -161,13 +161,17 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- ПИКСЕЛЬНЫЕ ГЛАЗА НА ФОНЕ ---
+# --- ПИКСЕЛЬНАЯ КОШАЧЬЯ МОРДОЧКА НА ФОНЕ ---
 st.markdown("""
-<div class="pixel-eyes-bg">
-    <div class="pixel-eye"></div>
-    <div class="pixel-eye"></div>
+<div class="pixel-cat-bg">
+    <div class="pixel-eyes-row">
+        <div class="pixel-eye"></div>
+        <div class="pixel-eye"></div>
+    </div>
+    <div class="pixel-mouth"></div>
 </div>
 """, unsafe_allow_html=True)
+
 
 st.title("🍪 Cookie AI - Assasin Assistant")
 st.caption("Твой персональный ассистент")
