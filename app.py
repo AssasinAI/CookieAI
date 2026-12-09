@@ -16,7 +16,7 @@ st.markdown("""
     /* Темный фон */
     .stApp { background-color: #050505 !important; color: #ffffff !important; }
     
-        /* --- ПИКСЕЛЬНЫЕ ЖЁЛТЫЕ ГЛАЗА С ЧЁРНЫМИ ЗРАЧКАМИ --- */
+    /* --- ПИКСЕЛЬНЫЕ ЖЁЛТЫЕ ГЛАЗА С ЧЁРНЫМИ ЗРАЧКАМИ --- */
     .pixel-eyes-bg {
         position: fixed;
         inset: 0;
@@ -93,12 +93,11 @@ st.markdown("""
         border: 1px solid rgba(241, 196, 15, 0.7) !important;
     }
 
-
     /* ТЕКСТ (Везде белый, заголовки желтые) */
     p, span, div, label, h2, h3, h4, h5, h6, li, a { color: #ffffff !important; }
     h1 { color: #f1c40f !important; text-shadow: 0 0 10px #f1c40f; text-align: center; }
 
-       /* 1. ВЕРХНЯЯ ПАНЕЛЬ (ХЕДЕР) */
+    /* 1. ВЕРХНЯЯ ПАНЕЛЬ (ХЕДЕР) */
     header[data-testid="stHeader"] {
         background-color: #050505 !important;
         border-bottom: 1px solid #f1c40f !important;
@@ -136,7 +135,6 @@ st.markdown("""
         color: #f1c40f !important;
     }
 
-
     /* КНОПКИ (Прозрачные с желтой окантовкой) */
     button {
         background-color: transparent !important; color: #f1c40f !important;
@@ -154,19 +152,13 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- ГЛАЗА НА ФОНЕ И ЗВУК ---
-st.components.v1.html("""
-<style>
-    body { margin: 0; background: transparent; }
-    .eye-bg { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100vw; height: 100vh; z-index: -1; display: flex; justify-content: center; align-items: center; gap: 100px; opacity: 0.15; pointer-events: none; }
-    .eye { position: relative; width: 180px; height: 90px; background: #000; border: 3px solid #f1c40f; border-radius: 50% 50% 0 0; box-shadow: 0 0 50px #f1c40f; animation: blink 6s infinite; }
-    .eye::before { content: ''; position: absolute; width: 70px; height: 70px; background: radial-gradient(circle, #f1c40f, #000); border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); animation: look 4s infinite alternate ease-in-out; }
-    @keyframes blink { 0%, 90%, 100% { height: 90px; } 95% { height: 10px; } }
-    @keyframes look { 0% { transform: translate(-50%, -50%) translateX(-30px); } 100% { transform: translate(-50%, -50%) translateX(30px); } }
-</style>
-<div class="eye-bg"><div class="eye"></div><div class="eye"></div></div>
-<audio id="purr-sound" loop><source src="https://www.soundjay.com/ambient/cat-purring-1.mp3" type="audio/mpeg"></audio>
-""", height=0)
+# --- ПИКСЕЛЬНЫЕ ГЛАЗА НА ФОНЕ ---
+st.markdown("""
+<div class="pixel-eyes-bg">
+    <div class="pixel-eye"></div>
+    <div class="pixel-eye"></div>
+</div>
+""", unsafe_allow_html=True)
 
 st.title("🍪 Cookie AI - Assasin Assistant")
 st.caption("Твой персональный ассистент")
